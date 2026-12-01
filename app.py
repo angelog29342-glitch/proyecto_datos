@@ -107,7 +107,7 @@ def calcular_indicadores(df):
 
 def grafico_pastel(conteo_metodos):
     """Pastel: porcentaje de cada método de victoria."""
-    fig, ax = plt.subplots(figsize=(6, 6))
+    fig, ax = plt.subplots(figsize=(4, 4))
     ax.pie(
         conteo_metodos.values,
         labels=conteo_metodos.index,
