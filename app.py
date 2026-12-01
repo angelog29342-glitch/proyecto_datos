@@ -348,11 +348,11 @@ with tab_pastel:
     st.subheader("¿Cómo terminan las peleas?")
     conteo_metodos = df_filtrado["metodo_grupo"].value_counts()
     fig_pastel = grafico_pastel(conteo_metodos)
-       fig_pastel = grafico_pastel(conteo_metodos)
+    fig_pastel = grafico_pastel(conteo_metodos)
     # Usamos columnas para que el gráfico no ocupe todo el ancho de la página
-        col_grafico, col_vacia = st.columns([1, 1])
-        col_grafico.pyplot(fig_pastel)
-        plt.close(fig_pastel)  # liberamos memoria  # liberamos memoria
+    col_grafico, col_vacia = st.columns([1, 1])
+    col_grafico.pyplot(fig_pastel)
+    plt.close(fig_pastel)  # liberamos memoria  # liberamos memoria
 
     st.write("**Victorias según la esquina:**")
     por_esquina = df_filtrado["esquina_ganadora"].value_counts().reset_index()
