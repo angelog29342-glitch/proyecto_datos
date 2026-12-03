@@ -330,7 +330,7 @@ with tab_hist:
         st.info("Con los filtros elegidos no hay peleas con el round registrado.")
     else:
         fig_hist = grafico_histograma(con_round["finish_round"])
-        col_hist, col_vacia_hist = st.columns([1, 2])
+        col_hist, col_vacia_hist = st.columns([2, 1])
         col_hist.pyplot(fig_hist)
         plt.close(fig_hist)
         st.caption(
