@@ -12,10 +12,9 @@ st.set_page_config(page_title="Dashboard UFC", page_icon="🥊", layout="wide")
 
 
 # 1. FUNCIONES PARA CARGAR Y PREPARAR LOS DATOS
-
+@st.chache_data
 def cargar_datos():
     """Lee el CSV con las peleas. Cada fila es una pelea de la UFC."""
-    # Ruta relativa: master.csv debe estar en la misma carpeta que app.py
     datos = pd.read_csv("master.csv", low_memory=False)
     return datos
 
@@ -35,36 +34,28 @@ def preparar_datos(datos):
     """Limpia el DataFrame y crea las columnas nuevas que usa la app."""
     df = datos.copy()
 
-    # Quitamos peleas duplicadas (mismo fight_id)
     df = df.drop_duplicates(subset="fight_id")
 
-    # La fecha viene como texto: la convertimos a fecha y sacamos el año
     df["event_date"] = pd.to_datetime(df["event_date"], errors="coerce")
     df = df.dropna(subset=["event_date"])
     df["anio"] = df["event_date"].dt.year
 
-    # Agrupamos los métodos de victoria
     df["metodo_grupo"] = df["method"].apply(agrupar_metodo)
 
-    # Hay categorías de peso muy raras (torneos antiguos con 1 sola pelea).
-    # Las que tienen menos de 100 peleas las juntamos en "Otras".
     conteo = df["weight_class"].value_counts()
     categorias_comunes = conteo[conteo >= 100].index
     df["categoria"] = df["weight_class"].where(
-        df["weight_class"].isin(categorias_comunes), "Otras"
-    )
+        df["weight_class"].isin(categorias_comunes), "Otras")
 
-    # Qué esquina ganó: comparamos el id del ganador con el id de cada esquina
     def esquina_ganadora(fila):
         if fila["winner_id"] == fila["r_fighter_id"]:
             return "Esquina roja"
         if fila["winner_id"] == fila["b_fighter_id"]:
             return "Esquina azul"
-        return "Sin ganador"  # empates, no contest, etc.
+        return "Sin ganador"
 
     df["esquina_ganadora"] = df.apply(esquina_ganadora, axis=1)
-
-    # finish_round tiene vacíos (peleas sin round registrado); lo dejamos numérico
+    
     df["finish_round"] = pd.to_numeric(df["finish_round"], errors="coerce")
 
     return df
@@ -74,8 +65,7 @@ def filtrar_datos(df, categorias, rango_anios, metodo, solo_titulo):
     """Aplica los filtros que eligió el usuario en la barra lateral."""
     filtrado = df[df["categoria"].isin(categorias)]
     filtrado = filtrado[
-        (filtrado["anio"] >= rango_anios[0]) & (filtrado["anio"] <= rango_anios[1])
-    ]
+        (filtrado["anio"] >= rango_anios[0]) & (filtrado["anio"] <= rango_anios[1])]
     if metodo != "Todos":
         filtrado = filtrado[filtrado["metodo_grupo"] == metodo]
     if solo_titulo:
@@ -113,7 +103,6 @@ def grafico_pastel(conteo_metodos):
 def grafico_histograma(rounds):
     """Histograma: cuántas peleas terminan en cada round."""
     fig, ax = plt.subplots(figsize=(9, 4.5))
-    # Bordes en .5 para que cada barra quede centrada en su round
     bordes = [0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5]
     ax.hist(rounds, bins=bordes, color="#2980b9", edgecolor="white")
     ax.set_title("Distribución del round de término")
@@ -122,19 +111,14 @@ def grafico_histograma(rounds):
     ax.set_xticks(range(1, 7))
     return fig
 
-
-# ------------------------------------------------------------
 # 3. CARGA DE DATOS
-# ------------------------------------------------------------
 
 with st.spinner("Cargando datos..."):
     datos_originales = cargar_datos()
     df = preparar_datos(datos_originales)
 
 
-# ------------------------------------------------------------
 # 4. ENCABEZADO: propósito, fuente e instrucciones
-# ------------------------------------------------------------
 
 st.title("🥊 Dashboard de peleas de UFC")
 st.write(
@@ -161,9 +145,7 @@ with st.expander("ℹ️ Fuente de los datos e instrucciones de uso"):
     st.link_button("Ver la fuente original (ufcstats.com)", "http://ufcstats.com")
 
 
-# ------------------------------------------------------------
 # 5. BARRA LATERAL: filtros
-# ------------------------------------------------------------
 
 st.sidebar.header("Filtros")
 
@@ -180,13 +162,11 @@ rango_anios = st.sidebar.slider(
     "Rango de años",
     min_value=anio_min,
     max_value=anio_max,
-    value=(anio_min, anio_max),
-)
+    value=(anio_min, anio_max),)
 
 metodo_elegido = st.sidebar.selectbox(
     "Método de victoria",
-    options=["Todos", "KO/TKO", "Sumisión", "Decisión", "Otro"],
-)
+    options=["Todos", "KO/TKO", "Sumisión", "Decisión", "Otro"],)
 
 solo_titulo = st.sidebar.toggle("Mostrar solo peleas por el título")
 
@@ -201,9 +181,7 @@ if df_filtrado.empty:
     st.stop()
 
 
-# ------------------------------------------------------------
 # 6. INDICADORES
-# ------------------------------------------------------------
 
 total, pct_finalizadas, round_promedio, pct_roja = calcular_indicadores(df_filtrado)
 
@@ -215,23 +193,18 @@ col3.metric("Round promedio de término", f"{round_promedio:.2f}")
 col4.metric("% de victorias esquina roja", f"{pct_roja:.1f} %")
 st.caption(
     "El porcentaje de la esquina roja se calcula sobre todas las peleas filtradas, "
-    "incluyendo empates y peleas sin ganador."
-)
+    "incluyendo empates y peleas sin ganador.")
 
-# Aviso cuando hay pocas peleas, porque los porcentajes pierden confiabilidad
 if total < 30:
     st.info("Hay menos de 30 peleas con estos filtros: interpreta los porcentajes con cuidado.")
 
 
-# ------------------------------------------------------------
 # 7. PESTAÑAS: tabla y gráficos
-# ------------------------------------------------------------
 
 tab_tabla, tab_barras, tab_lineas, tab_pastel, tab_hist = st.tabs(
-    ["📋 Tabla", "📊 Por categoría", "📈 Por año", "🥧 Métodos", "📉 Rounds"]
-)
+    ["📋 Tabla", "📊 Por categoría", "📈 Por año", "🥧 Métodos", "📉 Rounds"])
 
-# ---- Pestaña 1: tabla ----
+# Pestaña 1: tabla
 with tab_tabla:
     st.subheader("Peleas filtradas")
     columnas_tabla = {
@@ -242,8 +215,7 @@ with tab_tabla:
         "categoria": "Categoría",
         "esquina_ganadora": "Ganó",
         "method": "Método",
-        "finish_round": "Round de término",
-    }
+        "finish_round": "Round de término",}
     tabla = df_filtrado[list(columnas_tabla.keys())].rename(columns=columnas_tabla)
     tabla["Fecha"] = tabla["Fecha"].dt.date
     tabla = tabla.sort_values("Fecha", ascending=False)
@@ -257,7 +229,7 @@ with tab_tabla:
         mime="text/csv",
     )
 
-# ---- Pestaña 2: gráfico de barras (st.bar_chart) ----
+# Pestaña 2: gráfico de barras (st.bar_chart)
 with tab_barras:
     st.subheader("Comparación entre categorías de peso")
 
@@ -314,7 +286,7 @@ with tab_barras:
         if st.checkbox("Mostrar tabla con los valores"):
             st.dataframe(por_categoria.round(1))
 
-# ---- Pestaña 3: gráfico de líneas (st.line_chart) ----
+#Pestaña 3: gráfico de líneas (st.line_chart)
 with tab_lineas:
     st.subheader("Evolución de las peleas en el tiempo")
     # Filas = años, columnas = métodos, valores = cantidad de peleas
@@ -328,14 +300,12 @@ with tab_lineas:
         x="anio",
         y=[columna for columna in por_anio.columns if columna != "anio"],
         x_label="Año",
-        y_label="Número de peleas",
-    )
+        y_label="Número de peleas",)
     st.caption(
         "Interpretación: permite ver si los KO, sumisiones o decisiones se hicieron "
-        "más o menos frecuentes con los años."
-    )
+        "más o menos frecuentes con los años.")
 
-# ---- Pestaña 4: gráfico de pastel (matplotlib) ----
+#Pestaña 4: gráfico de pastel (matplotlib)
 with tab_pastel:
     st.subheader("¿Cómo terminan las peleas?")
     conteo_metodos = df_filtrado["metodo_grupo"].value_counts()
@@ -344,14 +314,14 @@ with tab_pastel:
     # Usamos columnas para que el gráfico no ocupe todo el ancho de la página
     col_grafico, col_vacia = st.columns([1, 1])
     col_grafico.pyplot(fig_pastel)
-    plt.close(fig_pastel)  # liberamos memoria  # liberamos memoria
+    plt.close(fig_pastel)  # liberamos memoria
 
     st.write("**Victorias según la esquina:**")
     por_esquina = df_filtrado["esquina_ganadora"].value_counts().reset_index()
     por_esquina.columns = ["Esquina", "Peleas"]
     st.table(por_esquina)  # tabla estática, porque son pocas filas
 
-# ---- Pestaña 5: histograma (matplotlib) ----
+# Pestaña 5: histograma (matplotlib)
 with tab_hist:
     st.subheader("¿En qué round terminan las peleas?")
     # Solo usamos las peleas que tienen el round registrado
@@ -364,13 +334,10 @@ with tab_hist:
         plt.close(fig_hist)
         st.caption(
             "Interpretación: la mayoría de las peleas termina en los primeros rounds "
-            "o llega al último (las decisiones)."
-        )
+            "o llega al último (las decisiones).")
 
 
-# ------------------------------------------------------------
 # 8. LIMITACIONES
-# ------------------------------------------------------------
 
 st.divider()
 st.caption(
