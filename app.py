@@ -2,23 +2,16 @@
 # Solemne 3 - Taller de Programación II
 # Dashboard interactivo de peleas de UFC (1993 - 2026)
 # Fuente de los datos: archivo master.csv descargado desde Kaggle
-# (los datos originales vienen de ufcstats.com)
-#
-# Gráficos: st.bar_chart y st.line_chart (nativos de Streamlit)
-#           y matplotlib (st.pyplot) para el pastel y el histograma
 # ============================================================
 
 import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
 
-# Configuración de la página (siempre antes de los demás st.)
 st.set_page_config(page_title="Dashboard UFC", page_icon="🥊", layout="wide")
 
 
-# ------------------------------------------------------------
 # 1. FUNCIONES PARA CARGAR Y PREPARAR LOS DATOS
-# ------------------------------------------------------------
 
 @st.cache_data
 def cargar_datos():
