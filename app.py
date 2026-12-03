@@ -13,7 +13,6 @@ st.set_page_config(page_title="Dashboard UFC", page_icon="🥊", layout="wide")
 
 # 1. FUNCIONES PARA CARGAR Y PREPARAR LOS DATOS
 
-@st.cache_data
 def cargar_datos():
     """Lee el CSV con las peleas. Cada fila es una pelea de la UFC."""
     # Ruta relativa: master.csv debe estar en la misma carpeta que app.py
