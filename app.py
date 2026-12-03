@@ -12,7 +12,7 @@ st.set_page_config(page_title="Dashboard UFC", page_icon="🥊", layout="wide")
 
 
 # 1. FUNCIONES PARA CARGAR Y PREPARAR LOS DATOS
-@st.chache_data
+@st.cache_data
 def cargar_datos():
     """Lee el CSV con las peleas. Cada fila es una pelea de la UFC."""
     datos = pd.read_csv("master.csv", low_memory=False)
