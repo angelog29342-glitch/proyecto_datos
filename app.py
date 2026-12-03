@@ -312,7 +312,7 @@ with tab_pastel:
     fig_pastel = grafico_pastel(conteo_metodos)
     fig_pastel = grafico_pastel(conteo_metodos)
     # Usamos columnas para que el gráfico no ocupe todo el ancho de la página
-    col_grafico, col_vacia = st.columns([1, 1])
+    col_grafico, col_vacia = st.columns([1, 2])
     col_grafico.pyplot(fig_pastel)
     plt.close(fig_pastel)  # liberamos memoria
 
